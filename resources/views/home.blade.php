@@ -249,7 +249,7 @@
 <div class="bg-white rounded-3xl p-6 card-shadow border border-slate-100">
 <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Select Date</div>
 <div class="flex items-center justify-between mb-4">
-<div class="text-xl font-display font-bold text-slate-900" id="calendar-month">September 2026</div>
+<div class="text-xl font-display font-bold text-slate-900" id="calendar-month">{{ now()->format('F Y') }}</div>
 <div class="flex gap-2">
 <button aria-label="Previous month" class="w-7 h-7 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-xs" id="calendar-previous" type="button">‹</button>
 <button aria-label="Next month" class="w-7 h-7 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-xs" id="calendar-next" type="button">›</button>
@@ -289,7 +289,7 @@
 <div>
 <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Available Slots</h3>
 <p class="text-sm font-semibold text-slate-700 mt-1 flex items-center gap-1.5" id="selected-date-label">
-<span class="text-slate-400">←</span> Tuesday, September 22, 2026
+<span class="text-slate-400">←</span> {{ now()->format('l, F j, Y') }}
                   </p>
 </div>
 <!-- Slot Legend Indicators -->

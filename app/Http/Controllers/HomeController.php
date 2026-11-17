@@ -23,7 +23,7 @@ class HomeController extends Controller
     public function reserve(Request $request)
     {
         $validated = $request->validate([
-            'court' => ['required', 'string', 'max:100'],
+            'court' => ['required', 'string', 'in:Court Alpha,Court Beta,Court Gamma,Court Delta'],
             'booking_date' => ['required', 'date_format:Y-m-d'],
             'start_time' => ['required', 'date_format:H:i'],
             'duration_hours' => ['required', 'integer', 'min:1', 'max:4'],
@@ -34,9 +34,19 @@ class HomeController extends Controller
             'gcash_reference' => ['nullable', 'string', 'max:100'],
         ]);
 
+        $bookingDate = Carbon::createFromFormat('Y-m-d', $validated['booking_date'])->startOfDay();
+        if ($bookingDate->isBefore(Carbon::today())) {
+            return back()->withInput()->withErrors(['booking' => 'Please choose today or a future date.']);
+        }
+
         $start = Carbon::createFromFormat('H:i', $validated['start_time']);
         $durationHours = (int) $validated['duration_hours'];
         $end = $start->copy()->addHours($durationHours);
+        $startMinutes = ($start->hour * 60) + $start->minute;
+        $endMinutes = $startMinutes + ($durationHours * 60);
+        if ($start->minute !== 0 || $startMinutes < 6 * 60 || $startMinutes >= 22 * 60 || $endMinutes > 23 * 60 || ($startMinutes < 16 * 60 && $endMinutes > 16 * 60)) {
+            return back()->withInput()->withErrors(['booking' => 'Please choose consecutive hourly sessions within the day or evening session.']);
+        }
         $rate = $start->hour < 16 ? 200 : 250;
 
         $record = [
@@ -88,7 +98,7 @@ class HomeController extends Controller
     {
         $validated = $request->validate([
             'date' => ['required', 'date_format:Y-m-d'],
-            'court' => ['required', 'string', 'max:100'],
+            'court' => ['required', 'string', 'in:Court Alpha,Court Beta,Court Gamma,Court Delta'],
         ]);
 
         try {

@@ -16,11 +16,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const continueButton = document.querySelector('#continue-booking');
     const summaryTotal = booking.querySelector('.text-2xl.font-bold');
     const summaryDurationLabel = booking.querySelector('.text-xs.text-slate-400.font-medium');
-    const minimumDate = new Date(2026, 8, 22);
+    const minimumDate = new Date();
+    minimumDate.setHours(0, 0, 0, 0);
 
     let selectedCourt = 'Court Alpha';
     let selectedPrice = 250;
-    let selectedDate = null;
+    let selectedDate = new Date(minimumDate);
     let selectedSlot = null;
     let selectedStart = null;
     let duration = 1;
@@ -112,6 +113,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function canUseDuration(hours) {
         if (!selectedStart) return false;
         const start = clockMinutes(selectedStart);
+        const end = start + hours * 60;
+        if ((start < 16 * 60 && end > 16 * 60) || end > 23 * 60) return false;
         const coveredSlots = [...booking.querySelectorAll('[data-slot-button]')]
             .filter((button) => start <= clockMinutes(button.dataset.start) && clockMinutes(button.dataset.start) < start + hours * 60);
         return coveredSlots.length === hours && coveredSlots.every((button) => !button.disabled);
@@ -233,8 +236,10 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadAvailability() {
         if (!selectedDate) return;
         const requestId = ++availabilityRequest;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
         try {
-            const response = await fetch(`/availability?date=${encodeURIComponent(dateKey(selectedDate))}&court=${encodeURIComponent(selectedCourt)}`, { headers: { Accept: 'application/json' } });
+            const response = await fetch(`/availability?date=${encodeURIComponent(dateKey(selectedDate))}&court=${encodeURIComponent(selectedCourt)}`, { headers: { Accept: 'application/json' }, signal: controller.signal });
             if (!response.ok) throw new Error('Availability request failed');
             const payload = await response.json();
             if (requestId !== availabilityRequest) return;
@@ -242,6 +247,8 @@ document.addEventListener('DOMContentLoaded', () => {
             applyAvailability();
         } catch (error) {
             console.warn('Live availability is temporarily unavailable.', error);
+        } finally {
+            clearTimeout(timeout);
         }
     }
 

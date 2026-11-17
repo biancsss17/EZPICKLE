@@ -1,2 +1,11 @@
 [build]
   publish = "netlify"
+
+# Keep the Laravel application and database on Railway while Netlify provides
+# the public-facing domain. Proxying every request preserves Laravel sessions,
+# CSRF protection, Blade pages, assets, and live reservation endpoints.
+[[redirects]]
+  from = "/*"
+  to = "https://ezpickle-production.up.railway.app/:splat"
+  status = 200
+  force = true
