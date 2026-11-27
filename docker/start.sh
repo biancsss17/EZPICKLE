@@ -1,8 +1,8 @@
 #!/bin/sh
 set -e
 
-# Railway's public domain is configured for port 10000.
-PORT_VALUE="10000"
+# Render provides PORT at runtime; 10000 is its documented default.
+PORT_VALUE="${PORT:-10000}"
 
 php artisan migrate --force --no-interaction
 

@@ -23,3 +23,16 @@ services:
         value: sync
       - key: FILESYSTEM_DISK
         value: local
+      - key: APP_TIMEZONE
+        value: Asia/Manila
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: ezpickle-db
+          property: connectionString
+
+databases:
+  - name: ezpickle-db
+    plan: free
+    region: singapore
