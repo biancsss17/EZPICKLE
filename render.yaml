@@ -3,7 +3,7 @@ services:
     name: ezpickle
     runtime: docker
     plan: free
-    region: singapore
+    region: oregon
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /
@@ -30,10 +30,10 @@ services:
         value: pgsql
       - key: DB_URL
         fromDatabase:
-          name: ezpickle-db
+          name: ezpickle-db-oregon
           property: connectionString
 
 databases:
-  - name: ezpickle-db
+  - name: ezpickle-db-oregon
     plan: free
-    region: singapore
+    region: oregon
